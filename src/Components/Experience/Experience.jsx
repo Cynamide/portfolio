@@ -5,7 +5,7 @@ const roles = [
   { company: "QuiverAI", title: "Product Engineer", dates: "Apr 2026 – Jul 2026", notes: ["Built the Explore feed and improved the reliability of long-running AI generation workflows.", "Worked on the SVG renderer, fixing streaming interruptions and style collisions. Optimized the final display stage from 10–15 seconds to nearly instant."] },
   { company: "North Carolina State University", title: "Full Stack Developer", dates: "May 2025 – Apr 2026", notes: ["Built a web platform that brings legacy risk analysis tools together for researchers.", "Created interactive event tree visualizations and added automated tests with Playwright and Jest."] },
   { company: "Ciena", title: "Software Engineering Intern, Co-op", dates: "May 2024 – Dec 2024", notes: ["Built a Python testing framework for throughput and packet-loss checks at up to 200 Gbps.", "Automated deployments and nightly stress tests using Kubernetes, Helm, PostgreSQL and Grafana."] },
-  { company: "Bitglaze Technologies", title: "Founding Engineer", dates: "Apr 2021 – Jun 2023", notes: ["Built a no-code MLOps platform with React, TypeScript, Node.js and NestJS for model training and evaluation pipelines.", "Built a Python library that let customers run models they created on the platform."] },
+  { company: "Bitglaze Technologies", title: "Full Stack Engineer Intern", dates: "Apr 2021 – Jun 2023", notes: ["Built a no-code MLOps platform with React, TypeScript, Node.js and NestJS for model training and evaluation pipelines.", "Built a Python library that let customers run models they created on the platform."] },
 ];
 
 export const Experience = () => (
