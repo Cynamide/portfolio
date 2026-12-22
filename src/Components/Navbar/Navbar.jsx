@@ -16,7 +16,6 @@ export const Navbar = () => {
         <button className="nav-toggle" type="button" aria-expanded={open} aria-controls="site-navigation" aria-label={open ? "Close navigation" : "Open navigation"} onClick={() => setOpen(!open)}><span/><span/><span/></button>
         <nav id="site-navigation" className={`site-nav${open ? " is-open" : ""}`} aria-label="Main navigation">
           {links.map(([label, href]) => <a key={href} href={href} onClick={() => setOpen(false)}>{label}</a>)}
-          <a href="https://links.arjitagarwal.me/resume" target="_blank" rel="noreferrer" onClick={() => setOpen(false)}>Resume</a>
         </nav>
       </div>
     </header>
