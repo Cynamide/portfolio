@@ -3,7 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#11130f" />
+    <meta name="theme-color" content="#26165c" />
+    <script>
+      // Before the first paint, so a dark page never flashes light
+      try { var t = localStorage.getItem('theme'); } catch (e) {}
+      if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t;
+      if (t === 'dark') document.querySelector('meta[name="theme-color"]').content = '#0d0821';
+    </script>
     <meta name="description" content="Arjit Agarwal is a software engineer building AI products, developer tools, and research software." />
     <link rel="icon" type="image/png" href="https://i.imgur.com/gk9qBnO.png" />
     <link rel="manifest" href="/manifest.json" />

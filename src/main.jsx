@@ -1,7 +1,8 @@
 import React from 'react';
 import ReactDOM from 'react-dom';
-import App from './App';
+import '@fontsource-variable/schibsted-grotesk';
 import './index.css';
+import App from './App';
 
 ReactDOM.render(
   <React.StrictMode><App /></React.StrictMode>,

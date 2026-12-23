@@ -14,6 +14,10 @@ npm start
 
 Run `npm test` for the component test or `npm run build` for a production build.
 
+## The landscape
+
+`src/scene` draws the 3D background: `terrain.js` is the land, `pictures.js` holds what the grains form, and `engine.js` moves the camera with the scroll. Each section with `data-chapter` is one stop on the way down, and `data-scene` names its picture. The pictures are flat contour-map drawings made by `scripts/scene-pictures/render.mjs` into `public/scene`, one for light mode and a `-night` twin for dark. To give a new section its own picture, add an image there, list it in `pictures.js` and use its name. Visitors who prefer reduced motion get still scenes, and browsers without WebGL 2 get a plain gradient.
+
 ## Netlify
 
 `netlify.toml` selects Node 22 and publishes the `dist` directory. No legacy OpenSSL provider is required.
