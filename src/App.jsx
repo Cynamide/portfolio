@@ -1,41 +1,32 @@
-import React, { useEffect } from "react";
-
-import AOS from "aos";
-
-import { Cursor } from "./Components/Cursor/Cursor";
+import React, { Suspense, lazy } from "react";
+import { Scene } from "./scene/Scene";
 import { Navbar } from "./Components/Navbar/Navbar";
 import { Landing } from "./Components/Landing/Landing";
-import { AboutMe } from "./Components/AboutMe/AboutMe";
-import { TechIKnow } from "./Components/TechIKnow/TechIKnow";
-import { Experience } from "./Components/Experience/Experience";
 import { Projects } from "./Components/Projects/Projects";
+import { Experience } from "./Components/Experience/Experience";
 import { Blog } from "./Components/Blog/Blog";
-import { MLSystems } from "./Components/Blog/MLSystems";
+import { AboutMe } from "./Components/AboutMe/AboutMe";
 import { Contact } from "./Components/Contact/Contact";
 
-import "aos/dist/aos.css";
-import "./antd.css";
-import "./App.css";
+const MLSystems = lazy(() => import("./Components/Blog/MLSystems").then(module => ({ default: module.MLSystems })));
 
 function App() {
-  useEffect(() => {
-    AOS.init();
-    AOS.refresh();
-  }, []);
   if (/^\/blog\/ml-systems(?:\/|$)/.test(window.location.pathname)) {
-    return <div className="App ml-reader-app"><Cursor /><MLSystems /></div>;
+    return <div className="App ml-reader-app"><Suspense fallback={null}><MLSystems /></Suspense></div>;
   }
   return (
-    <div className="App">
-      <Cursor />
+    <div className="App home">
+      <a className="skip-link" href="#projects">Skip to projects</a>
+      <Scene />
       <Navbar />
-      <Landing />
-      <AboutMe />
-      <TechIKnow />
-      <Experience />
-      <Projects />
-      <Blog />
-      <Contact />
+      <main>
+        <Landing />
+        <Projects />
+        <Experience />
+        <Blog />
+        <AboutMe />
+        <Contact />
+      </main>
     </div>
   );
 }

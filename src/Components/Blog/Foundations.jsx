@@ -23,11 +23,11 @@ function Roofline() {
     <label className="ml-range-label" htmlFor="intensity">Arithmetic intensity <strong>{intensity} FLOP/byte</strong></label>
     <input id="intensity" type="range" min="1" max="500" value={intensity} onChange={e => setIntensity(Number(e.target.value))} />
     <svg className="ml-chart" viewBox="0 0 480 255" role="img" aria-label={`${gpu} roofline. At ${intensity} FLOP per byte, the ideal limit is ${performance.toFixed(0)} teraflops per second.`}>
-      <line x1="32" y1="220" x2="452" y2="220" stroke="#62758b"/><line x1="32" y1="220" x2="32" y2="28" stroke="#62758b"/>
-      <polyline points={`32,220 ${peakX},${peakY} 452,${peakY}`} fill="none" stroke="#88b9f1" strokeWidth="4" strokeLinejoin="round"/>
-      <line x1={x} y1="220" x2={x} y2={y} stroke="#9db1c8" strokeDasharray="4 5"/><circle cx={x} cy={y} r="6" fill="#e6b87c"/>
-      <text x="35" y="17" fill="#b7c7db" fontSize="12">TFLOP/s</text><text x="452" y="244" textAnchor="end" fill="#b7c7db" fontSize="12">Arithmetic intensity →</text>
-      <text x="40" y="212" fill="#b7c7db" fontSize="11">0</text><text x="40" y="34" fill="#b7c7db" fontSize="11">1,000</text>
+      <line x1="32" y1="220" x2="452" y2="220" stroke="var(--note-edge)"/><line x1="32" y1="220" x2="32" y2="28" stroke="var(--note-edge)"/>
+      <polyline points={`32,220 ${peakX},${peakY} 452,${peakY}`} fill="none" stroke="var(--note-plum)" strokeWidth="4" strokeLinejoin="round"/>
+      <line x1={x} y1="220" x2={x} y2={y} stroke="var(--note-soft)" strokeDasharray="4 5"/><circle cx={x} cy={y} r="6" fill="var(--note-coral)"/>
+      <text x="35" y="17" fill="var(--note-mid)" fontSize="12">TFLOP/s</text><text x="452" y="244" textAnchor="end" fill="var(--note-mid)" fontSize="12">Arithmetic intensity →</text>
+      <text x="40" y="212" fill="var(--note-mid)" fontSize="11">0</text><text x="40" y="34" fill="var(--note-mid)" fontSize="11">1,000</text>
     </svg>
     <div className="ml-results" aria-live="polite"><div><span>Ideal limit</span><strong>{performance.toFixed(0)} TFLOP/s</strong></div><div><span>Limiting resource</span><strong>{intensity < ridge ? "Memory bandwidth" : "Compute"}</strong></div><div><span>{gpu} ridge point</span><strong>{ridge.toFixed(0)} FLOP/byte</strong></div></div>
     <p className="ml-lab-foot">At this intensity, the H100 roofline is {(h / a).toFixed(2)}× the A100 roofline. The calculation uses peak dense FP16 compute and HBM bandwidth.</p>

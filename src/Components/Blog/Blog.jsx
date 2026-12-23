@@ -1,22 +1,18 @@
 import React from "react";
 import { posts } from "../../blog/posts";
-import "./Blog.css";
+import { groups, noteHref } from "../../blog/mlNotes";
 
 export const Blog = () => (
-  <section id="blog" className="blog-section" aria-labelledby="blog-heading">
-    <div className="blog-inner">
-      <h1 id="blog-heading" className="blog-heading" data-aos="fade-up" data-aos-once><b>Blog</b></h1>
-      <p className="blog-intro">Notes on what I’m learning and building.</p>
-      <a className="blog-series-card" href="/blog/ml-systems">
-        <span className="blog-series-label">LEARNING NOTES</span>
-        <span className="blog-series-title">ML Systems</span>
-        <span className="blog-series-description">A collection of notes as I explore how machine learning systems are designed and built.</span>
-        <span className="blog-series-link">Explore notes <span aria-hidden="true">↗</span></span>
-      </a>
-      {posts.length > 0 && <div className="blog-posts">{[...posts].sort((a, b) => b.date.localeCompare(a.date)).map((post) => (
-        <details className="blog-post" key={post.slug} id={`post-${post.slug}`}>
-          <summary><span className="blog-post-main"><strong>{post.title}</strong><span>{post.summary}</span></span><time dateTime={post.date}>{post.date}</time></summary>
-          <div className="blog-post-content">{post.content.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>
+  <section id="blog" className="chapter" data-chapter data-scene="chip" aria-labelledby="blog-heading">
+    <div className="copy" data-copy data-ink="light">
+      <h2 id="blog-heading">Notes on how models run</h2>
+      <p>I write interactive notes as I explore how machine learning systems are designed and built.</p>
+      <ul className="note-links">{groups.flatMap(group => group.notes.map(note => <li key={note.slug}><a href={noteHref(group, note)}>{note.title}</a></li>))}</ul>
+      <a className="button" href="/blog/ml-systems">Explore ML Systems</a>
+      {posts.length > 0 && <div className="posts">{[...posts].sort((a, b) => b.date.localeCompare(a.date)).map(post => (
+        <details key={post.slug} id={`post-${post.slug}`}>
+          <summary><strong>{post.title}</strong><time dateTime={post.date}>{post.date}</time><span>{post.summary}</span></summary>
+          {post.content.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
         </details>
       ))}</div>}
     </div>
