@@ -5,7 +5,7 @@ typography: { family: "Schibsted Grotesk Variable", display: 500, body: 400, str
 ---
 # Design
 
-**Idea.** A 3D loss landscape. Scrolling is gradient descent from golden peaks to a violet basin. Grains rest on the hills, lift to form a picture of each topic, then settle back. The land leads: pictures stay small (about a quarter of the screen width), grains stay fine, and they gather quickly only while the text is near the centre of the screen.
+**Idea.** A 3D loss landscape. Scrolling is gradient descent from golden peaks to a violet basin. Grains fly in to form a picture of each topic, then fly off and vanish before the next one. They never rest on the hills. The land leads: pictures stay small (about a quarter of the screen width), grains stay fine, and they gather quickly only while the text is near the centre of the screen.
 
 **Pictures.** Flat, never 3D. Each shape is drawn like a small hill on a contour map: stepped bands in the terrain colours with a thin line between them, and a see-through gap where shapes overlap. The opening has a contour-map sun behind the near hills, which becomes a moon in dark mode. Grains gather into the picture, then the sharp drawing takes over. No cut-out photos: the photo of Arjit appears once, whole, in About.
 
