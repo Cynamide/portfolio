@@ -57,26 +57,24 @@ export function createScene(canvas, { chapters, still, night = false, onReady })
     void main(){vec4 p=P(head),q=P(head+.05);D=normalize((q.xy/q.w-p.xy/p.w)*vec2(aspect,1.)+1e-6);gl_Position=p;gl_PointSize=size/p.w;gl_Position.z-=.002*p.w;}`,
   `flat in vec2 D;uniform vec2 res;out vec4 o;${SHADE_GLSL}${LIT}${SHADED}void main(){vec2 p=gl_PointCoord*2.-1.;p.y=-p.y;float r=length(p);if(r>1.)discard;
      float k=dot(p,D);vec2 c=p-.5*(k+sqrt(k*k+.07))*D,at=gl_FragCoord.xy/res;o=vec4(shaded(lit(vec3(c,sqrt(max(0.,1.-dot(c,c))))),at),(1.-smoothstep(1.-fwidth(r)*1.5,1.,r)));}`);
-  // Grains live on the hills. "lift" raises them into the current picture and lets them fall back.
+  // Grains only exist around a picture. "lift" flies them in to form it, then sends them off to vanish in the air.
   const grainP = program(`layout(location=0)in vec2 a;layout(location=1)in vec3 ca;layout(location=2)in vec2 b;layout(location=3)in vec3 cb;layout(location=4)in vec3 r;layout(location=5)in vec3 na;layout(location=6)in vec3 nb;
-    uniform mat4 m;uniform vec2 res,mouse,tilt;uniform vec3 box;uniform float lift,morph,camZ,focal,dpr,crisp,deep,T,grain;out vec3 col;${TERRAIN_GLSL}${SHADE_GLSL}
+    uniform vec2 res,mouse,tilt;uniform vec3 box;uniform float lift,morph,dpr,crisp,deep,T,grain;out vec4 col;${SHADE_GLSL}
     // The grains stay whole until the sharp drawing fully covers them, and only then shrink away.
     void main(){
-     float L=16.,near=camZ-1.4,z=near-mod(near-(r.y*L-T*.22),L),x=trackX(z)+(r.x-.5)*(3.+13.*r.z*r.z);
-     float y=h(vec2(x,z))+.02+.05*r.z*(1.+sin(T*.7+r.x*30.));vec4 g=m*vec4(x,y,z,1);vec3 G=g.xyz/g.w;
-     float edge=smoothstep(0.,1.2,near-z)*(1.-smoothstep(L-4.,L,near-z));
      float mo=smoothstep(0.,1.,clamp(morph*1.5-r.x*.5,0.,1.));vec2 pic=mix(a,b,mo);vec3 pc=mix(mix(ca,na,night),mix(cb,nb,night),mo);
-     float s=smoothstep(0.,1.,clamp(lift*1.55-r.z*.55,0.,1.))*step(r.x,.955),gone=smoothstep(.65,1.,crisp);
+     float s=smoothstep(0.,1.,clamp(lift*1.55-r.z*.55,0.,1.)),off=1.-s,gone=smoothstep(.65,1.,crisp);
      vec2 P=box.xy+pic*box.z+tilt*4.*dpr;P+=vec2(sin(T*.9+r.x*40.),cos(T*.8+r.y*40.))*.4*dpr;
      vec2 d=P-mouse;float l=length(d);P+=normalize(d+.001)*exp(-l*l/(2600.*dpr*dpr))*24.*dpr*s;
-     vec2 q=mix(G.xy,vec2(P.x/res.x*2.-1.,1.-P.y/res.y*2.),s);
-     float air=sin(3.14159*s)+.6*sin(3.14159*mo)*s,an=6.2831*(r.y+.5*sin(q.y*2.5+T*.2))+q.x*2.;
-     q+=vec2(cos(an)*res.y/res.x,sin(an)+.35)*air*(.05+.17*r.z);
-     gl_Position=vec4(q,mix(G.z,deep,smoothstep(0.,.2,s)),1);
-     gl_PointSize=mix(clamp(.014*focal*res.y*.5/g.w,.7*dpr,1.6*dpr)*edge*(.5+r.x)*step(fract(r.x*7.31),.7),grain*(.82+.36*r.x)*(1.-gone),s)*(1.-(1.-s)*veil(gl_Position.xy*.5+.5));
-     if(gone*s>.9)gl_Position=vec4(2.,2.,2.,1.); // points never draw smaller than a pixel, so move them out of view
-     vec3 rest=mix(ramp(y),vec3(1.,.95,.86),.62)*mix(1.,.72,night);col=mix(rest,pc,smoothstep(.1,.7,s));}`,
-  `in vec3 col;out vec4 o;void main(){vec2 p=gl_PointCoord*2.-1.;if(dot(p,p)>1.)discard;o=vec4(col,1);}`);
+     // Away from the centre and a little upwards, each grain at its own angle and distance.
+     float an=6.2831*r.y;vec2 out2=(pic-.5)*1.5+vec2(cos(an),sin(an))*.55+vec2(0.,-.3);
+     P+=out2*off*(.35+.9*r.x)*box.z;
+     float turn=6.2831*(r.y+.5*sin(pic.y*5.+T*.2))+pic.x*4.;P+=vec2(cos(turn),sin(turn))*.6*sin(3.14159*mo)*s*(.05+.17*r.z)*res.y*.5;
+     vec2 q=vec2(P.x/res.x*2.-1.,1.-P.y/res.y*2.);
+     float seen=smoothstep(.02,.6,s)*(1.-off*veil(q*.5+.5));
+     gl_Position=vec4(q,deep,1);gl_PointSize=grain*(.82+.36*r.x)*(1.-gone)*mix(.45,1.,s);col=vec4(pc,seen);
+     if(seen<.01||gone>.9)gl_Position=vec4(2.,2.,2.,1.);} // points never draw smaller than a pixel, so move them out of view`,
+  `in vec4 col;out vec4 o;void main(){vec2 p=gl_PointCoord*2.-1.;if(dot(p,p)>1.)discard;o=col;}`);
 
   // The drawing itself. The pointer pushes it aside exactly as it pushes the grains.
   const artP = program(`uniform vec2 res,tilt;uniform vec3 box;uniform float dpr,deep;out vec2 at;void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1);at=box.xy+tilt*4.*dpr+(c*1.16-.08)*box.z;gl_Position=vec4(at.x/res.x*2.-1.,1.-at.y/res.y*2.,deep,1);}`,
@@ -166,10 +164,10 @@ export function createScene(canvas, { chapters, still, night = false, onReady })
     const p = q / n, i = Math.round(q), tall = W < H * .85;
 
     const [k, off] = still ? [i, 0] : nearest(), name = chapters[k].dataset.scene;
-    // Swap pictures only once the last one has fully settled on the hills.
+    // Swap pictures only once the last one has fully vanished.
     if (ready[name] && (slot !== k || shown !== name) && (still || lift < .01)) { slot = k; if (shown !== name) { shown = name; morph = 0; morphing = null; attach(ready[name], 0); attach(ready[name], 2); } }
     if (morphing) { morph = still ? 1 : Math.min(1, morph + dt / 1.5); if (morph >= 1) { attach(morphing, 0); release(ready.prints); ready.prints = morphing; morph = 0; morphing = null; } }
-    // The picture gathers just before its text reaches the centre and scatters once the text has moved a little above it.
+    // The picture gathers just before its text reaches the centre and flies off once the text has moved a little above it.
     const here = shown && shown === name && slot === k, goal = !here ? 0 : off < 0 ? smooth(-.24, -.07, off) : 1 - smooth(.08, .24, off);
     lift = still ? (here ? 1 : 0) : lift + clamp(goal - lift, -dt * 2.8, dt * 2.8);
     wide += ((chapters[i].hasAttribute('data-wide') ? 1 : 0) - wide) * (still ? 1 : 1 - Math.exp(-dt * 5));
@@ -199,13 +197,13 @@ export function createScene(canvas, { chapters, still, night = false, onReady })
     gl.bindVertexArray(landV); gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_INT, 0);
     u = uniforms(trailP, cam, T, head, sky, shade); gl.uniform1f(u.size, .16 * cam.f * canvas.height); gl.bindVertexArray(trailV); gl.drawArrays(gl.TRIANGLE_STRIP, 0, strip.length / 2);
     u = uniforms(ballP, cam, T, head, sky, shade); gl.uniform1f(u.size, .16 * cam.f * canvas.height); gl.bindVertexArray(emptyV); gl.drawArrays(gl.POINTS, 0, 1);
-    if (shown) {
+    if (shown && lift > 0) {
       // The sun hangs between the hazy hills and the near ones, which hide its lower edge.
       const reach = 14, at = eye.map((v, j) => v - cam.z[j] * reach), M = cam.matrix;
       const deep = hero ? (M[2] * at[0] + M[6] * at[1] + M[10] * at[2] + M[14]) / (M[3] * at[0] + M[7] * at[1] + M[11] * at[2] + M[15]) : -.6;
       u = uniforms(grainP, cam, T, head, sky, shade);
       gl.uniform3f(u.box, x, y, size); gl.uniform2f(u.mouse, mx * D, my * D); gl.uniform2f(u.tilt, tx, ty); gl.uniform1f(u.lift, lift); gl.uniform1f(u.morph, morph);
-      gl.uniform1f(u.camZ, z); gl.uniform1f(u.dpr, D); gl.uniform1f(u.crisp, crisp); gl.uniform1f(u.deep, deep); gl.uniform1f(u.T, T);
+      gl.uniform1f(u.dpr, D); gl.uniform1f(u.crisp, crisp); gl.uniform1f(u.deep, deep); gl.uniform1f(u.T, T);
       // Grain size follows the picture's area, so a dense face and a thin line drawing both read as solid.
       gl.uniform1f(u.grain, Math.max(1.05 * D, Math.sqrt(4.6 * coverage.get(ready[shown]) * size * size / GRAINS)));
       gl.bindVertexArray(grainV); gl.drawArrays(gl.POINTS, 0, GRAINS);
